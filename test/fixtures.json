@@ -1,0 +1,102 @@
+{
+  "normalize": [
+    {
+      "input": "ፀሐይ",
+      "options": { "mode": "amharic" },
+      "expected": "ጸሀይ"
+    },
+    {
+      "input": "ፀሐይ",
+      "options": { "mode": "geez" },
+      "expected": "ፀሐይ"
+    },
+    {
+      "input": "ሠላም",
+      "options": { "mode": "amharic" },
+      "expected": "ሰላም"
+    },
+    {
+      "input": "ዓለም",
+      "options": { "mode": "amharic" },
+      "expected": "አለም"
+    },
+    {
+      "input": "ዓለም",
+      "options": { "mode": "geez" },
+      "expected": "ዓለም"
+    },
+    {
+      "input": "ሀገር ሃገር",
+      "options": { "mode": "amharic" },
+      "expected": "ሀገር ሀገር"
+    },
+    {
+      "input": "ሰላም፡ዓለም። HELLO",
+      "options": { "mode": "amharic", "normalizePunctuation": true, "lowercase": true },
+      "expected": "ሰላም አለም. hello"
+    }
+  ],
+  "scriptDetection": [
+    { "input": "ሰላም", "script": "ethiopic", "isEthiopic": true },
+    { "input": "selam", "script": "latin", "isEthiopic": false },
+    { "input": "ሰላም selam", "script": "mixed", "isEthiopic": false },
+    { "input": "12345 !", "script": "other", "isEthiopic": false }
+  ],
+  "toEthiopic": [
+    { "input": "selam", "expected": "ሰላም" },
+    { "input": "abeba", "expected": "አበባ" },
+    { "input": "tsehay", "expected": "ጸሃይ" },
+    { "input": "shai", "expected": "ሻኢ" },
+    { "input": "kwa", "expected": "ኳ" },
+    { "input": "gwa", "expected": "ጓ" },
+    { "input": "qwa", "expected": "ቋ" },
+    { "input": "selam, world!", "expected": "ሰላም, ዎርልድ!" }
+  ],
+  "toLatin": [
+    { "input": "ሰላም", "scheme": "phonetic", "expected": "selam" },
+    { "input": "ፀሐይ", "scheme": "phonetic", "expected": "tsehay" },
+    { "input": "አበባ", "scheme": "phonetic", "expected": "abeba" },
+    { "input": "ሰላም", "scheme": "sera", "expected": "selam" },
+    { "input": "ፀሐይ", "scheme": "sera", "expected": "S2eHey" }
+  ],
+  "slugs": [
+    { "input": "ሰላም ዓለም", "expected": "selam-alem" },
+    { "input": "አዲስ አበባ 2026!", "expected": "adis-abeba-2026" }
+  ],
+  "numerals": [
+    { "arabic": 1, "geez": "፩" },
+    { "arabic": 9, "geez": "፱" },
+    { "arabic": 10, "geez": "፲" },
+    { "arabic": 15, "geez": "፲፭" },
+    { "arabic": 99, "geez": "፺፱" },
+    { "arabic": 100, "geez": "፻" },
+    { "arabic": 101, "geez": "፻፩" },
+    { "arabic": 200, "geez": "፪፻" },
+    { "arabic": 1999, "geez": "፲፱፻፺፱" },
+    { "arabic": 2016, "geez": "፳፻፲፮" },
+    { "arabic": 10000, "geez": "፼" },
+    { "arabic": 10001, "geez": "፼፩" },
+    { "arabic": 10100, "geez": "፼፻" },
+    { "arabic": 20304, "geez": "፪፼፫፻፬" }
+  ],
+  "tokenizeWords": [
+    {
+      "input": "ሰላም፡ለኩልክሙ። እንዴት ናችሁ?",
+      "expected": ["ሰላም", "ለኩልክሙ", "እንዴት", "ናችሁ"]
+    },
+    {
+      "input": "አዲስ አበባ, Ethiopia!",
+      "expected": ["አዲስ", "አበባ", "Ethiopia"]
+    }
+  ],
+  "splitSentences": [
+    {
+      "input": "ሰላም ነው። እንዴት ነህ? ደህና ነኝ!",
+      "expected": ["ሰላም ነው", "እንዴት ነህ", "ደህና ነኝ"]
+    },
+    {
+      "input": "አንደኛ፡፡ ሁለተኛ. ሶስተኛ።",
+      "expected": ["አንደኛ", "ሁለተኛ", "ሶስተኛ"]
+    }
+  ]
+}

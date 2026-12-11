@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>hahu (ሃሁ) Web Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    input, select { padding: 0.5rem; font-size: 1rem; width: 100%; box-sizing: border-box; margin-bottom: 0.75rem; }
+    pre { background: #f4f4f5; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+    h2 { margin-top: 1.5rem; font-size: 1.1rem; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "hahu": "../../dist/index.js",
+        "hahu/search": "../../dist/search/index.js",
+        "hahu/transliterate": "../../dist/transliterate/index.js",
+        "hahu/sort": "../../dist/sort/index.js",
+        "hahu/numerals": "../../dist/numerals/index.js",
+        "hahu/tokenize": "../../dist/tokenize/index.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1>hahu (ሃሁ) Live Web Demo</h1>
+  <input id="query" value="ፀሐይ 2016 selam" placeholder="Type Amharic, Ge'ez, or Latin..." />
+  <select id="mode">
+    <option value="amharic">mode: amharic</option>
+    <option value="geez">mode: geez</option>
+  </select>
+  <pre id="output"></pre>
+
+  <script type="module">
+    import { normalizeText, expandSearchTerms, detectScript } from 'hahu/search';
+    import { toEthiopic, toLatin, toSlug } from 'hahu/transliterate';
+    import { compareFidel } from 'hahu/sort';
+    import { toGeezNumeral, fromGeezNumeral } from 'hahu/numerals';
+    import { tokenizeWords, splitSentences } from 'hahu/tokenize';
+
+    const queryEl = document.getElementById('query');
+    const modeEl = document.getElementById('mode');
+    const outEl = document.getElementById('output');
+
+    function render() {
+      const text = queryEl.value;
+      const mode = modeEl.value;
+      const words = tokenizeWords(text);
+
+      outEl.textContent = JSON.stringify({
+        script: detectScript(text),
+        normalized: normalizeText(text, { mode }),
+        searchTerms: expandSearchTerms(text, { mode }),
+        toEthiopic: toEthiopic(text),
+        toLatin: toLatin(text),
+        slug: toSlug(text),
+        words,
+        sortedWords: [...words].sort((a, b) => compareFidel(a, b)),
+        sentences: splitSentences(text),
+        geez2016: toGeezNumeral(2016),
+        arabic2016: fromGeezNumeral('፳፻፲፮'),
+      }, null, 2);
+    }
+
+    queryEl.addEventListener('input', render);
+    modeEl.addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>
