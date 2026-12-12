@@ -51,9 +51,9 @@ export const FIDEL_SERIES: readonly FidelSeriesDef[] = [
   { base: 'ጀ', phonetic: 'j', sera: 'j', wa: 'ጇ' },
   { base: 'ገ', phonetic: 'g', sera: 'g', labiovelarBase: 'ጐ' },
   { base: 'ጘ', phonetic: 'gg', sera: 'G' },
-  { base: 'ጠ', phonetic: 't', sera: 'T', wa: 'ጧ' },
-  { base: 'ጨ', phonetic: 'ch', sera: 'C', wa: 'ጯ' },
-  { base: 'ጰ', phonetic: 'p', sera: 'P', wa: 'ጷ' },
+  { base: 'ጠ', phonetic: "t'", sera: 'T', wa: 'ጧ' },
+  { base: 'ጨ', phonetic: "ch'", sera: 'C', wa: 'ጯ' },
+  { base: 'ጰ', phonetic: "p'", sera: 'P', wa: 'ጷ' },
   { base: 'ጸ', phonetic: 'ts', sera: 'S', wa: 'ጿ' },
   { base: 'ፀ', phonetic: 'ts', sera: 'S2' },
   { base: 'ፈ', phonetic: 'f', sera: 'f', wa: 'ፏ' },
@@ -71,6 +71,7 @@ export interface FidelCharInfo {
   readonly rank: number;
   readonly phonetic: string;
   readonly sera: string;
+  readonly isSixthOrder?: boolean;
 }
 
 const charToInfo = new Map<string, FidelCharInfo>();
@@ -95,6 +96,7 @@ for (const series of FIDEL_SERIES) {
       rank: rankCounter++,
       phonetic,
       sera,
+      isSixthOrder: order === 5 && series.phonetic !== '',
     });
   }
 

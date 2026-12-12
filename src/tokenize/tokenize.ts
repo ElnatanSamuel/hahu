@@ -1,4 +1,4 @@
-const WORD_DELIMITER_RE = /[\s\u1360-\u1368.,!?;:"'()[\]{}<>/\\|@#$%^&*_+=~`]+/u;
+const WORD_DELIMITER_RE = /[\s\u1360-\u1368.,!?;:"()[\]{}<>/\\|@#$%^&*_+=~`]+/u;
 const SENTENCE_DELIMITER_RE = /(?:።|፡፡|፧|፨|[.!?])+/u;
 
 /**
@@ -11,7 +11,7 @@ export function tokenizeWords(text: string): string[] {
 
   return text
     .split(WORD_DELIMITER_RE)
-    .map((token) => token.trim())
+    .map((token) => token.replace(/^['’]+|['’]+$/g, '').trim())
     .filter((token) => token.length > 0);
 }
 

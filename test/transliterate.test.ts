@@ -46,4 +46,40 @@ describe('hahu/transliterate', () => {
     expect(toEthiopic('Hager', { scheme: 'sera' })).toBe('ሓገር');
     expect(toEthiopic('Tena', { scheme: 'sera' })).toBe('ጠና');
   });
+
+  it('supports Sewasew phonetic digraphs (tz, dh, gh, th, ph), ejectives, palatal glides, and long vowels', () => {
+    expect(toEthiopic('tz')).toBe('ፅ');
+    expect(toEthiopic('dh')).toBe('ዽ');
+    expect(toEthiopic('gh')).toBe('ጝ');
+    expect(toEthiopic('boona')).toBe('ቡና');
+    expect(toEthiopic('saat')).toBe('ሳት');
+    expect(toEthiopic('sewasew')).toBe('ሰዋሰው');
+    expect(toEthiopic('ethiopia')).toBe('ኢትዮጵያ');
+    expect(toEthiopic('axum')).toBe('አክሱም');
+    expect(toEthiopic('africa')).toBe('አፍሪካ');
+    expect(toEthiopic('city')).toBe('ሲቲ');
+    expect(toEthiopic('my')).toBe('ምይ');
+    expect(toEthiopic('quara')).toBe('ቋራ');
+    expect(toEthiopic("p'ap'as")).toBe('ጳጳስ');
+    expect(toEthiopic("t'ena")).toBe('ጠና');
+    expect(toEthiopic("ch'ew")).toBe('ጨው');
+    expect(toEthiopic("k'al")).toBe('ቃል');
+    expect(toEthiopic("s'ehay")).toBe('ጸሃይ');
+  });
+
+  it('strips ejective apostrophes in toSlug and supports epentheticVowel in toLatin', () => {
+    expect(toSlug("ityop'ya")).toBe('ityopya');
+    expect(toSlug("t'ena")).toBe('tena');
+    expect(toSlug("p'ap'as")).toBe('papas');
+
+    expect(toLatin('ትምህርት')).toBe('timihirt');
+    expect(toLatin('ትምህርት', { epentheticVowel: false })).toBe('tmhrt');
+    expect(toLatin('ሰላም')).toBe('selam');
+
+    expect(toLatin('ኢትዮጵያ')).toBe("ityop'ya");
+    expect(toEthiopic(toLatin('ኢትዮጵያ'))).toBe('ኢትዮጵያ');
+    expect(toLatin('ጨው')).toBe("ch'ew");
+    expect(toLatin('ጳጳስ')).toBe("p'ap'as");
+    expect(toSlug('ኢትዮጵያ')).toBe('ityopya');
+  });
 });

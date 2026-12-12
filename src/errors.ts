@@ -2,7 +2,6 @@
  * Machine-readable error codes thrown by `hahu`.
  */
 export type HahuErrorCode =
-  | 'INVALID_INPUT'
   | 'UNSUPPORTED_NUMERAL'
   | 'MALFORMED_GEEZ_NUMERAL';
 

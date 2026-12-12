@@ -1,6 +1,6 @@
 {
-  "name": "hahu",
-  "version": "0.1.0",
+  "name": "@hahu/core",
+  "version": "0.1.2",
   "description": "Zero dependency TypeScript/JavaScript text processing and search utility library for Amharic and Ge'ez",
   "type": "module",
   "sideEffects": false,

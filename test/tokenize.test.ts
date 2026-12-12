@@ -8,6 +8,11 @@ describe('hahu/tokenize', () => {
       expect(tokenizeWords(item.input)).toEqual(item.expected);
     }
     expect(tokenizeWords('')).toEqual([]);
+    expect(tokenizeWords("t'ena yistilign, 'selam'!")).toEqual([
+      "t'ena",
+      'yistilign',
+      'selam',
+    ]);
   });
 
   it('splits sentences according to fixtures', () => {

@@ -69,6 +69,12 @@ export interface ToEthiopicOptions {
 export interface ToLatinOptions {
   /** Output romanization scheme. Defaults to `'phonetic'`. */
   scheme?: TransliterationScheme;
+  /**
+   * Insert epenthetic `'i'` after 6th-order (ሳድስ) consonants before another
+   * Ethiopic character in `'phonetic'` mode (e.g., `'ትምህርት'` -> `'timihirt'`).
+   * Defaults to `true`.
+   */
+  epentheticVowel?: boolean;
 }
 
 /**

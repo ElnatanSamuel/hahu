@@ -14,12 +14,32 @@ export function toLatin(input: string, options: ToLatinOptions = {}): string {
   }
 
   const scheme = options.scheme ?? 'phonetic';
+  const epentheticVowel =
+    scheme === 'phonetic' && (options.epentheticVowel ?? true);
+  const chars = Array.from(input);
   let result = '';
 
-  for (const char of input) {
+  for (let i = 0; i < chars.length; i++) {
+    const char = chars[i]!;
     const info = FIDEL_INFO_MAP.get(char);
     if (info) {
       result += scheme === 'sera' ? info.sera : info.phonetic;
+      if (epentheticVowel && info.isSixthOrder) {
+        const nextChar = chars[i + 1];
+        const nextInfo = nextChar ? FIDEL_INFO_MAP.get(nextChar) : undefined;
+        if (nextInfo && !(nextChar! >= '\u12E8' && nextChar! <= '\u12EE')) {
+          const prevChar = chars[i - 1];
+          const afterNextChar = chars[i + 2];
+          const isWordFinalCoda =
+            prevChar !== undefined &&
+            FIDEL_INFO_MAP.has(prevChar) &&
+            Boolean(nextInfo.isSixthOrder) &&
+            (afterNextChar === undefined || !FIDEL_INFO_MAP.has(afterNextChar));
+          if (!isWordFinalCoda) {
+            result += 'i';
+          }
+        }
+      }
       continue;
     }
 
@@ -48,6 +68,7 @@ export function toSlug(input: string): string {
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’`]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }

@@ -147,6 +147,12 @@ export function fromGeezNumeral(ethiopicNumeral: string): number {
         );
       }
       const base = total === 0 && block === 0 ? 1 : total + block;
+      if (base > Math.floor(Number.MAX_SAFE_INTEGER / 10000)) {
+        throw new HahuError(
+          'UNSUPPORTED_NUMERAL',
+          `Ge'ez numeral exceeds safe integer range: "${ethiopicNumeral}".`,
+        );
+      }
       total = base * 10000;
       currentGroup = 0;
       currentSub = 0;

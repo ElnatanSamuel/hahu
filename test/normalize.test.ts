@@ -42,4 +42,24 @@ describe('hahu/search', () => {
 
     expect(expandSearchTerms('   ')).toEqual([]);
   });
+
+  it('expands conventional spellings, multi-ejectives, wo->we, and epenthetic vowels', () => {
+    expect(expandSearchTerms('ethiopia')).toContain('ኢትዮጵያ');
+    expect(expandSearchTerms('ኢትዮጵያ')).toContain('ethiopia');
+    expect(expandSearchTerms('ኢትዮጵያ')).toContain('ityopya');
+    expect(expandSearchTerms('ማርያም')).toContain('mariam');
+    expect(expandSearchTerms('Addis Ababa')).toContain('አዲስ አበባ');
+    expect(expandSearchTerms('Gondar')).toContain('ጎንደር');
+    expect(expandSearchTerms('Mekelle')).toContain('መቀሌ');
+    expect(expandSearchTerms('doro wot')).toContain('ዶሮ ወጥ');
+    expect(expandSearchTerms('papas')).toContain('ጳጳስ');
+    expect(expandSearchTerms('teter')).toContain('ጠጠር');
+    expect(expandSearchTerms('ትምህርት')).toContain('timihirt');
+    expect(expandSearchTerms('የኢትዮጵያ')).toContain('ኢትዮጵያ');
+    expect(expandSearchTerms('የኢትዮጵያ')).toContain('ethiopia');
+    expect(expandSearchTerms('ቤቶች')).toContain('ቤት');
+    expect(expandSearchTerms('በሰላም')).toContain('ሰላም');
+    expect(expandSearchTerms('chwa')).toContain('ጯ');
+    expect(expandSearchTerms('twa')).toContain('ጧ');
+  });
 });

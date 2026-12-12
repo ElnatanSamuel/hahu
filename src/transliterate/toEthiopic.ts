@@ -7,12 +7,35 @@ interface ConsonantEntry {
 }
 
 const PHONETIC_CONSONANTS: Readonly<Record<string, ConsonantEntry>> = {
+  "ch'": { base: 'ጨ', wa: 'ጯ' },
+  "č'": { base: 'ጨ', wa: 'ጯ' },
+  "ts'": { base: 'ፀ', wa: 'ጿ' },
+  "t'": { base: 'ጠ', wa: 'ጧ' },
+  "p'": { base: 'ጰ', wa: 'ጷ' },
+  "c'": { base: 'ጨ', wa: 'ጯ' },
+  "k'": { base: 'ቀ', labiovelarBase: 'ቈ' },
+  "s'": { base: 'ጸ', wa: 'ጿ' },
+  'ṭ': { base: 'ጠ', wa: 'ጧ' },
+  'ጰ': { base: 'ጰ', wa: 'ጷ' },
+  'p̣': { base: 'ጰ', wa: 'ጷ' },
+  'č': { base: 'ቸ', wa: 'ቿ' },
+  'ḳ': { base: 'ቀ', labiovelarBase: 'ቈ' },
+  'ṣ': { base: 'ጸ', wa: 'ጿ' },
+  'š': { base: 'ሸ', wa: 'ሿ' },
+  'ž': { base: 'ዠ', wa: 'ዧ' },
+  'ñ': { base: 'ኘ', wa: 'ኟ' },
+  'ḫ': { base: 'ኸ', labiovelarBase: 'ዀ' },
   sh: { base: 'ሸ', wa: 'ሿ' },
   ch: { base: 'ቸ', wa: 'ቿ' },
   ny: { base: 'ኘ', wa: 'ኟ' },
   gn: { base: 'ኘ', wa: 'ኟ' },
   ts: { base: 'ጸ', wa: 'ጿ' },
+  tz: { base: 'ፀ', wa: 'ጿ' },
   zh: { base: 'ዠ', wa: 'ዧ' },
+  th: { base: 'ተ', wa: 'ቷ' },
+  ph: { base: 'ፈ', wa: 'ፏ' },
+  dh: { base: 'ዸ', wa: 'ዿ' },
+  gh: { base: 'ጘ' },
   qh: { base: 'ቐ', labiovelarBase: 'ቘ' },
   kh: { base: 'ኸ', labiovelarBase: 'ዀ' },
   kw: { base: 'ኰ', labiovelarBase: 'ኰ' },
@@ -70,6 +93,10 @@ const SERA_KEYS = Object.keys(SERA_CONSONANTS).sort(
 const VOWEL_ORDERS: ReadonlyArray<readonly [string, number]> = [
   ['ie', 4], // 5th order
   ['ee', 4], // 5th order
+  ['aa', 3], // 4th order (long a)
+  ['uu', 1], // 2nd order (long u)
+  ['oo', 1], // 2nd order (/uː/)
+  ['ii', 2], // 3rd order (long i)
   ['ä', 0], // 1st order
   ['ə', 5], // 6th order
   ['e', 0], // 1st order
@@ -79,10 +106,21 @@ const VOWEL_ORDERS: ReadonlyArray<readonly [string, number]> = [
   ['o', 6], // 7th order
 ];
 
+// Palatal glide clusters after a consonant: e.g. 'pia' -> 'ፕያ', 'tio' -> 'ትዮ'
+const PALATAL_GLIDES: Readonly<Record<string, string>> = {
+  ia: 'ያ',
+  io: 'ዮ',
+  iu: 'ዩ',
+};
+
 const STANDALONE_VOWELS: ReadonlyArray<readonly [string, string]> = [
   ['ie', 'ኤ'],
   ['ee', 'ኤ'],
   ['ea', 'ኧ'],
+  ['aa', 'አ'],
+  ['uu', 'ኡ'],
+  ['oo', 'ኡ'],
+  ['ii', 'ኢ'],
   ['ä', 'አ'],
   ['ə', 'እ'],
   ['a', 'አ'],
@@ -148,17 +186,48 @@ export function toEthiopic(
 
   const isSera = options.scheme === 'sera';
   const caseInsensitive = !isSera;
+  const source = isSera ? input : input.replace(/’/g, "'");
   const consonantMap = isSera ? SERA_CONSONANTS : PHONETIC_CONSONANTS;
   const consonantKeys = isSera ? SERA_KEYS : PHONETIC_KEYS;
 
   let result = '';
   let i = 0;
 
-  while (i < input.length) {
+  while (i < source.length) {
+    // Context-aware word-initial 'eth' + 'i' (English /iːθ/ -> 'ኢ' instead of 'እ')
+    if (
+      !isSera &&
+      (i === 0 || !/[a-zA-Z]/.test(source[i - 1]!)) &&
+      source.slice(i, i + 4).toLowerCase() === 'ethi'
+    ) {
+      result += 'ኢ';
+      i += 1;
+      continue;
+    }
+
     // 1. Try matching a consonant (longest-match-first)
-    const cKey = matchPrefix(input, i, consonantKeys, caseInsensitive);
-    if (cKey !== undefined) {
-      const entry = consonantMap[cKey]!;
+    let cKey = matchPrefix(source, i, consonantKeys, caseInsensitive);
+    let entry: ConsonantEntry | undefined =
+      cKey !== undefined ? consonantMap[cKey] : undefined;
+
+    // Context-aware fallback for English 'c' (soft before e/i/y -> ሰ, hard -> ከ) and 'x' (-> ክስ)
+    if (!entry && !isSera) {
+      const ch = source[i]!.toLowerCase();
+      if (ch === 'c') {
+        const next = source[i + 1]?.toLowerCase();
+        cKey = 'c';
+        entry =
+          next === 'e' || next === 'i' || next === 'y'
+            ? { base: 'ሰ', wa: 'ሷ' }
+            : { base: 'ከ', labiovelarBase: 'ኰ' };
+      } else if (ch === 'x') {
+        result += 'ክ';
+        cKey = 'x';
+        entry = { base: 'ሰ', wa: 'ሷ' };
+      }
+    }
+
+    if (cKey !== undefined && entry) {
       i += cKey.length;
 
       // Labiovelar cluster (kw, gw, qw, hw)
@@ -169,7 +238,7 @@ export function toEthiopic(
         cKey === 'hw'
       ) {
         const labVowel = matchVowelOrder(
-          input,
+          source,
           i,
           LABIOVELAR_VOWEL_OFFSETS,
           caseInsensitive,
@@ -185,15 +254,17 @@ export function toEthiopic(
         continue;
       }
 
-      // Check for C + w + vowel (e.g., lwa -> ሏ, qwa -> ቋ)
-      const nextChar = input[i];
+      // Check for C + w + vowel (or qu + vowel), e.g., lwa -> ሏ, qwa -> ቋ, qua -> ቋ
+      const nextChar = source[i];
       if (
         nextChar !== undefined &&
-        (nextChar === 'w' || (caseInsensitive && nextChar.toLowerCase() === 'w'))
+        (nextChar === 'w' ||
+          (caseInsensitive && nextChar.toLowerCase() === 'w') ||
+          (!isSera && cKey === 'q' && nextChar.toLowerCase() === 'u'))
       ) {
         if (entry.labiovelarBase) {
           const labVowel = matchVowelOrder(
-            input,
+            source,
             i + 1,
             LABIOVELAR_VOWEL_OFFSETS,
             caseInsensitive,
@@ -206,7 +277,7 @@ export function toEthiopic(
             continue;
           }
         } else if (entry.wa) {
-          const afterW = input[i + 1];
+          const afterW = source[i + 1];
           if (
             afterW !== undefined &&
             (afterW === 'a' || (caseInsensitive && afterW.toLowerCase() === 'a'))
@@ -218,9 +289,42 @@ export function toEthiopic(
         }
       }
 
+      // Palatal glide after consonant in phonetic mode (ia -> 6th-order + ያ, io -> 6th-order + ዮ, iu -> 6th-order + ዩ)
+      if (!isSera) {
+        const two = source.slice(i, i + 2).toLowerCase();
+        const glide = PALATAL_GLIDES[two];
+        if (glide) {
+          // Non-initial 'p' after 'o' before palatal glide uses ejective 'ጰ' (e.g., 'ethiopia' -> 'ኢትዮጵያ')
+          const baseChar =
+            cKey === 'p' && i >= 2 && source[i - 2]?.toLowerCase() === 'o'
+              ? 'ጰ'
+              : entry.base;
+          i += 2;
+          result += String.fromCodePoint(baseChar.codePointAt(0)! + 5) + glide;
+          continue;
+        }
+      }
+
+      // Word-final 'y' after a consonant in multi-syllable words (already has an earlier vowel in the word) -> 3rd-order /i/ (e.g., 'city' -> 'ሲቲ', but 'my' -> 'ምይ')
+      if (
+        !isSera &&
+        source[i]?.toLowerCase() === 'y' &&
+        (i + 1 === source.length || !/[a-zA-Z]/.test(source[i + 1]!))
+      ) {
+        let wordStart = i - cKey.length;
+        while (wordStart > 0 && /[a-zA-Z]/.test(source[wordStart - 1]!)) {
+          wordStart--;
+        }
+        if (/[aeiou]/i.test(source.slice(wordStart, i - cKey.length))) {
+          i += 1;
+          result += String.fromCodePoint(entry.base.codePointAt(0)! + 2);
+          continue;
+        }
+      }
+
       // Standard vowel order
       const vowelMatch = matchVowelOrder(
-        input,
+        source,
         i,
         VOWEL_ORDERS,
         caseInsensitive,
@@ -229,7 +333,7 @@ export function toEthiopic(
         i += vowelMatch[0].length;
         // Handle SERA 'E' (uppercase E = 5th order)
         const order =
-          isSera && input[i - 1] === 'E' ? 4 : vowelMatch[1];
+          isSera && source[i - 1] === 'E' ? 4 : vowelMatch[1];
         result += String.fromCodePoint(entry.base.codePointAt(0)! + order);
       } else {
         // Bare consonant -> 6th order (schwa/consonant)
@@ -240,8 +344,8 @@ export function toEthiopic(
 
     // 2. Try matching a standalone vowel
     const slice = caseInsensitive
-      ? input.slice(i).toLowerCase()
-      : input.slice(i);
+      ? source.slice(i).toLowerCase()
+      : source.slice(i);
     let matchedStandalone = false;
     for (const [vKey, vChar] of STANDALONE_VOWELS) {
       if (slice.startsWith(vKey)) {
@@ -256,7 +360,7 @@ export function toEthiopic(
     }
 
     // 3. Preserve unrecognized characters (whitespace, punctuation, numbers, etc.)
-    const cp = input.codePointAt(i)!;
+    const cp = source.codePointAt(i)!;
     const ch = String.fromCodePoint(cp);
     result += ch;
     i += ch.length;

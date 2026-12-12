@@ -33,5 +33,6 @@ describe('hahu/numerals', () => {
         expect((err as HahuError).code).toBe('MALFORMED_GEEZ_NUMERAL');
       }
     }
+    expect(() => fromGeezNumeral('፼፼፼፼')).toThrow(HahuError);
   });
 });
